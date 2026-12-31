@@ -30,7 +30,11 @@
       unit="秒"
     />
     <BaseButton :disabled="!canGenerate" @click="isConfirmOpen = true">
-      生成（{{ costLabel }}）
+      <!-- 見えない最大値を重ねて、コストが変わっても幅が動かないようにする -->
+      <span class="cost-label">
+        <span>生成（{{ costLabel }}）</span>
+        <span class="cost-sizer" aria-hidden="true">生成（{{ maxCostLabel }}）</span>
+      </span>
     </BaseButton>
     <BaseDialog v-model:open="isConfirmOpen" title="生成の確認">
       <dl class="summary">
@@ -102,6 +106,17 @@ const sendsFrames = computed(
 );
 
 const modelOptions = computed(() => props.models.map(({ id, label }) => ({ value: id, label })));
+// モデルを切り替えても幅が変わらないように、全モデルの最大値を使う
+const maxCostLabel = computed(() => {
+  const costs = props.models.map(({ resolutions, duration }) => ({
+    unitsPerSecond: Math.max(...resolutions.map((item) => item.unitsPerSecond)),
+    seconds: duration.max,
+  }));
+  const largest = costs.reduce((max, cost) =>
+    cost.unitsPerSecond * cost.seconds > max.unitsPerSecond * max.seconds ? cost : max,
+  );
+  return formatCost(largest.unitsPerSecond, largest.seconds);
+});
 const costLabel = computed(() => {
   const selected = spec.value.resolutions.find(({ value }) => value === resolution.value);
   return formatCost(selected?.unitsPerSecond ?? 0, durationSeconds.value);
@@ -151,6 +166,19 @@ const summary = computed(() => [
 </script>
 
 <style scoped>
+.cost-label {
+  display: inline-grid;
+  font-feature-settings: var(--font-features-numeric);
+}
+
+.cost-label > span {
+  grid-area: 1 / 1;
+}
+
+.cost-sizer {
+  visibility: hidden;
+}
+
 .summary {
   display: grid;
   grid-template-columns: max-content 1fr;

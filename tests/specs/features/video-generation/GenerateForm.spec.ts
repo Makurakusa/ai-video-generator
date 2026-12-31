@@ -369,6 +369,20 @@ describe('モデルの切り替え', () => {
   });
 });
 
+describe('生成ボタンの幅', () => {
+  it('最大コストの分の幅を、読み上げずに確保する', () => {
+    // Arrange: 初期設定のフォームを用意する
+    setup();
+
+    // Act: 生成ボタンを取得する
+    const button = generateButton();
+
+    // Assert: 1080p、45秒の文字列を持つが、名前には含めない
+    expect(button).toHaveTextContent('70.65 ユニット');
+    expect(button).toHaveAccessibleName('生成（2.10 ユニット）');
+  });
+});
+
 describe('画像の投稿', () => {
   describe('参照画像', () => {
     it('選ぶと、プレビューと @id が表示される', async () => {
