@@ -1,0 +1,26 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-background-page);
+  color: var(--color-text-primary);
+  font: var(--type-body-md);
+  font-feature-settings: var(--font-features);
+}
+
+button,
+input,
+select,
+textarea {
+  font-feature-settings: inherit;
+}
+
+.tnum {
+  font: var(--type-body-tabular);
+  letter-spacing: var(--tracking-body-tabular);
+  font-feature-settings: var(--font-features-numeric);
+}
