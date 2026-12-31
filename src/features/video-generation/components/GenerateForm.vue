@@ -1,6 +1,6 @@
 <template>
   <BaseCard>
-    <BaseSelect v-model="selectedModel" label="モデル" :options="MODELS" />
+    <BaseSelect v-model="selectedModelId" label="モデル" :options="modelOptions" />
     <BaseTextarea v-model="prompt" label="プロンプト" :rows="20" :error-message="promptError">
       <template #hint>
         <PromptUsage :length="promptLength" />
@@ -12,19 +12,21 @@
       :first-frame="firstFrame"
       :last-frame="lastFrame"
       :error-messages="imageErrorMessages"
+      :image-spec="spec.image"
+      :frames-with-references="spec.rules.framesWithReferences"
       @add-references="addReferences"
       @remove-reference="removeReference"
       @swap-references="swapReferences"
       @select-frame="selectFrame"
       @remove-frame="removeFrame"
     />
-    <AspectRatioField v-model="aspectRatio" :is-ignored="isAspectRatioIgnored" />
-    <BaseRadioGroup v-model="resolution" label="解像度" :options="RESOLUTIONS" />
+    <AspectRatioField v-model="aspectRatio" :spec="spec" :is-ignored="isAspectRatioIgnored" />
+    <BaseRadioGroup v-model="resolution" label="解像度" :options="spec.resolutions" />
     <BaseSlider
       v-model="durationSeconds"
       label="動画時間"
-      :min="MIN_DURATION_SECONDS"
-      :max="MAX_DURATION_SECONDS"
+      :min="spec.duration.min"
+      :max="spec.duration.max"
       unit="秒"
     />
     <BaseButton :disabled="!canGenerate" @click="isConfirmOpen = true">
@@ -55,75 +57,91 @@ import BaseRadioGroup from '@/shared/ui/BaseRadioGroup.vue';
 import BaseSelect from '@/shared/ui/BaseSelect.vue';
 import BaseSlider from '@/shared/ui/BaseSlider.vue';
 import BaseTextarea from '@/shared/ui/BaseTextarea.vue';
-import { ASPECT_RATIOS, FRAME_RATIO_OPTION } from '../aspectRatio';
+import { FRAME_RATIO_OPTION, toAspectRatioOptions } from '../aspectRatio';
 import { useImageSelection } from '../composables/useImageSelection';
-import { formatCost, type Resolution } from '../cost';
+import { useModelSettings } from '../composables/useModelSettings';
+import { formatCost } from '../cost';
+import { MODEL_SPECS, type ModelSpec } from '../models';
 import { measurePrompt, toRequestPrompt } from '../prompt';
 import AspectRatioField from './AspectRatioField.vue';
 import ImageInput from './ImageInput.vue';
 import PromptUsage from './PromptUsage.vue';
 
-const MODELS = [{ value: 'kling-4.5-preview', label: 'Kling 4.5 Preview' }];
-const RESOLUTIONS = [
-  { value: '480p', label: '480p（ドラフト）' },
-  { value: '1080p', label: '1080p' },
-];
+const props = withDefaults(
+  defineProps<{
+    /** 選択できるモデル。1件以上で、先頭が初期選択になる */
+    models?: ModelSpec[];
+  }>(),
+  { models: () => MODEL_SPECS },
+);
 
-const MIN_DURATION_SECONDS = 3;
-const MAX_DURATION_SECONDS = 45;
-// API の既定値は 30 秒。意図しない課金を避けるため短くする
-const DEFAULT_DURATION_SECONDS = 5;
-
-const selectedModel = ref('kling-4.5-preview');
+const { selectedModelId, spec, resolution, durationSeconds, aspectRatio } = useModelSettings(
+  () => props.models,
+);
 const prompt = ref('');
-const aspectRatio = ref('adaptive');
-const resolution = ref<Resolution>('480p');
-const durationSeconds = ref(DEFAULT_DURATION_SECONDS);
 const {
   mode: imageMode,
   references,
   firstFrame,
   lastFrame,
   errorMessages: imageErrorMessages,
+  isOverReferenceLimit,
   addReferences,
   removeReference,
   swapReferences,
   selectFrame,
   removeFrame,
-} = useImageSelection();
+} = useImageSelection(() => spec.value.image);
 
-const costLabel = computed(() => formatCost(resolution.value, durationSeconds.value));
+// 併用できないモデルでは、選択中のタブの画像だけを送る
+const sendsReferences = computed(
+  () => spec.value.rules.framesWithReferences || imageMode.value === 'reference',
+);
+const sendsFrames = computed(
+  () => spec.value.rules.framesWithReferences || imageMode.value === 'frames',
+);
+
+const modelOptions = computed(() => props.models.map(({ id, label }) => ({ value: id, label })));
+const costLabel = computed(() => {
+  const selected = spec.value.resolutions.find(({ value }) => value === resolution.value);
+  return formatCost(selected?.unitsPerSecond ?? 0, durationSeconds.value);
+});
 const requestPrompt = computed(() => toRequestPrompt(prompt.value));
-const promptLength = computed(() => measurePrompt(requestPrompt.value));
+const promptLength = computed(() => measurePrompt(requestPrompt.value, spec.value.prompt));
 const promptError = computed(() =>
   promptLength.value.level === 'over' ? '文字数の上限を超えています。' : '',
 );
 const canGenerate = computed(
-  () => requestPrompt.value !== '' && promptLength.value.level !== 'over',
+  () =>
+    requestPrompt.value !== '' &&
+    promptLength.value.level !== 'over' &&
+    !(sendsReferences.value && isOverReferenceLimit.value),
 );
 const isConfirmOpen = ref(false);
 
-// フレーム指定では、API が aspect_ratio を無視して開始フレームの比率を使う
 const isAspectRatioIgnored = computed(
-  () => imageMode.value === 'frames' && firstFrame.value !== null,
+  () => !spec.value.rules.aspectRatioWithFrames && sendsFrames.value && firstFrame.value !== null,
 );
 const aspectRatioLabel = computed(() => {
   if (isAspectRatioIgnored.value) return FRAME_RATIO_OPTION.label;
-  return ASPECT_RATIOS.find((option) => option.value === aspectRatio.value)?.label;
+  return toAspectRatioOptions(spec.value.aspectRatios).find(
+    (option) => option.value === aspectRatio.value,
+  )?.label;
 });
 
-// 送信されるのは選択中のタブの画像だけ
 const imageSummary = computed(() => {
-  if (imageMode.value === 'reference') {
-    const count = references.value.length;
-    return count > 0 ? `参照画像 ${count}枚` : 'なし';
+  const parts = [];
+  if (sendsReferences.value && references.value.length > 0) {
+    parts.push(`参照画像 ${references.value.length}枚`);
   }
-  if (lastFrame.value) return '開始・終了フレーム';
-  return firstFrame.value ? '開始フレーム' : 'なし';
+  if (sendsFrames.value && firstFrame.value) {
+    parts.push(lastFrame.value ? '開始・終了フレーム' : '開始フレーム');
+  }
+  return parts.join('、') || 'なし';
 });
 
 const summary = computed(() => [
-  { term: 'モデル', description: MODELS.find((m) => m.value === selectedModel.value)?.label },
+  { term: 'モデル', description: spec.value.label },
   { term: '縦横比', description: aspectRatioLabel.value },
   { term: '解像度', description: resolution.value },
   { term: '動画時間', description: `${durationSeconds.value}秒` },

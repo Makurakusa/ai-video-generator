@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { KLING_45_PREVIEW } from '@/features/video-generation/models/kling45Preview';
 import { measurePrompt, toRequestPrompt } from '@/features/video-generation/prompt';
+
+const LIMITS = KLING_45_PREVIEW.prompt;
 
 describe('toRequestPrompt', () => {
   it('前後の空白と改行は送らない', () => {
@@ -20,7 +23,7 @@ describe('measurePrompt', () => {
     const prompt = 'a 1,\nb!猫　。';
 
     // Act: 文字数を調べる
-    const length = measurePrompt(prompt);
+    const length = measurePrompt(prompt, LIMITS);
 
     // Assert: 全角の空白と句点は英字以外に入る
     expect(length).toMatchObject({ total: 10, english: 7, other: 3 });
@@ -31,7 +34,7 @@ describe('measurePrompt', () => {
     const prompt = '🐈';
 
     // Act: 文字数を調べる
-    const length = measurePrompt(prompt);
+    const length = measurePrompt(prompt, LIMITS);
 
     // Assert: コードポイント単位で数える
     expect(length.total).toBe(1);
@@ -53,7 +56,7 @@ describe('measurePrompt', () => {
     const input = prompt;
 
     // Act: 文字数を調べる
-    const length = measurePrompt(input);
+    const length = measurePrompt(input, LIMITS);
 
     // Assert: 公式の式に対する使用率と、色を切り替える段階が一致する
     expect(length).toMatchObject({ percent, level });

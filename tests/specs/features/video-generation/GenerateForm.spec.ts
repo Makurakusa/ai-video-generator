@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import GenerateForm from '@/features/video-generation/components/GenerateForm.vue';
 import { createImageFile } from '@tests/helpers/createImageFile';
+import { TEST_MODEL } from '@tests/helpers/testModel';
+import { KLING_45_PREVIEW } from '@/features/video-generation/models/kling45Preview';
 
 function setup() {
   // accept 属性で弾かれないファイル（ドラッグや「すべてのファイル」選択）も検査する
@@ -287,6 +289,82 @@ describe('プロンプトの文字数', () => {
     // Assert: 理由が入力欄に結び付き、送信はできない
     expect(promptInput()).toHaveAttribute('aria-invalid', 'true');
     expect(promptInput()).toHaveAccessibleDescription(/上限を超えています/);
+    expect(generateButton()).toBeDisabled();
+  });
+});
+
+describe('モデルの切り替え', () => {
+  async function setupTwoModels() {
+    const user = userEvent.setup();
+    render(GenerateForm, { props: { models: [KLING_45_PREVIEW, TEST_MODEL] } });
+    return { user };
+  }
+
+  async function selectTestModel(user: ReturnType<typeof userEvent.setup>) {
+    screen.getByRole('combobox', { name: 'モデル' }).focus();
+    await user.keyboard('{Enter}');
+    screen.getByRole('option', { name: TEST_MODEL.label }).focus();
+    await user.keyboard('{Enter}');
+  }
+
+  it('解像度の選択肢とコストが、選んだモデルのものになる', async () => {
+    // Arrange: 2つのモデルを選べるフォームを表示する
+    const { user } = await setupTwoModels();
+
+    // Act: 別のモデルを選ぶ
+    await selectTestModel(user);
+
+    // Assert: 720p の選択肢が出て、5秒分の料金になる
+    expect(screen.getByRole('radio', { name: '720p' })).toBeChecked();
+    expect(screen.queryByRole('radio', { name: /480p/ })).not.toBeInTheDocument();
+    expect(generateButton()).toHaveTextContent('5.00 ユニット');
+  });
+
+  it('参照画像が上限を超えると、画像を残して生成できなくする', async () => {
+    // Arrange: 画像を3枚選び、プロンプトを入力する
+    const { user } = await setupTwoModels();
+    await user.upload(
+      referenceInput(),
+      [1, 2, 3].map((number) => createImageFile(`${number}.png`)),
+    );
+    await user.type(promptInput(), '猫');
+
+    // Act: 上限が2枚のモデルを選ぶ
+    await selectTestModel(user);
+
+    // Assert: 3枚とも残り、エラーが出て生成できない
+    expect(screen.getAllByRole('img')).toHaveLength(3);
+    expect(screen.getByRole('alert')).toHaveTextContent('2枚まで');
+    expect(generateButton()).toBeDisabled();
+  });
+
+  it('併用できるモデルでは、両方の画像を送り、未送信の案内を出さない', async () => {
+    // Arrange: 別のモデルを選び、参照画像と開始フレームを入れる
+    const { user } = await setupTwoModels();
+    await selectTestModel(user);
+    await user.upload(referenceInput(), createImageFile('cat.png'));
+    await user.click(framesTab());
+    await user.upload(firstFrameInput(), createImageFile('first.png'));
+    await user.type(promptInput(), '猫');
+
+    // Act: 確認ダイアログを開く
+    await user.click(generateButton());
+
+    // Assert: 両方が送信対象で、送られないという案内はない
+    expect(screen.getByRole('dialog')).toHaveTextContent('参照画像 1枚、開始フレーム');
+    expect(screen.queryByText(/送信されません/)).not.toBeInTheDocument();
+  });
+
+  it('プロンプトの上限も、選んだモデルのものを使う', async () => {
+    // Arrange: 4.5 では上限内の41文字を入力する
+    const { user } = await setupTwoModels();
+    await fireEvent.update(promptInput(), 'あ'.repeat(41));
+
+    // Act: 上限が40文字のモデルを選ぶ
+    await selectTestModel(user);
+
+    // Assert: 入力は残ったまま、超過になる
+    expect(promptInput()).toHaveAttribute('aria-invalid', 'true');
     expect(generateButton()).toBeDisabled();
   });
 });

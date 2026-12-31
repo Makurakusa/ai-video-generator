@@ -1,8 +1,10 @@
 <template>
   <div>
-    <BaseTabs v-model="mode" label="画像の指定方法" :tabs="TABS">
+    <BaseTabs v-model="mode" label="画像の指定方法" :tabs="tabs">
       <template #reference>
-        <BaseMessage v-if="firstFrame">開始・終了フレームは送信されません。</BaseMessage>
+        <BaseMessage v-if="!framesWithReferences && firstFrame">
+          開始・終了フレームは送信されません。
+        </BaseMessage>
         <ul class="thumbnails image-area" :class="{ 'has-error': errorMessages.reference }">
           <li
             v-for="(image, index) in references"
@@ -28,7 +30,7 @@
             </div>
             <span class="hint">@{{ toReferenceId(index) }}</span>
           </li>
-          <li v-if="references.length < MAX_REFERENCE_IMAGES">
+          <li v-if="references.length < imageSpec.maxReferences">
             <label class="picker">
               ＋ 追加
               <input
@@ -36,7 +38,7 @@
                 aria-label="参照画像を追加"
                 :aria-invalid="errorMessages.reference !== ''"
                 :aria-describedby="errorMessages.reference ? referenceErrorId : undefined"
-                :accept="ACCEPTED_IMAGE_EXTENSIONS"
+                :accept="acceptedExtensions"
                 multiple
                 @change="onReferencesChange"
               />
@@ -49,7 +51,9 @@
       </template>
 
       <template #frames>
-        <BaseMessage v-if="references.length > 0">参照画像は送信されません。</BaseMessage>
+        <BaseMessage v-if="!framesWithReferences && references.length > 0">
+          参照画像は送信されません。
+        </BaseMessage>
         <ul class="thumbnails image-area">
           <li v-for="slot in frameSlots" :key="slot.position" class="thumbnail">
             <div v-if="slot.image" class="preview">
@@ -70,7 +74,7 @@
                 :aria-label="`${slot.label}のフレームを選択`"
                 :aria-invalid="slot.errorMessage !== ''"
                 :aria-describedby="slot.errorMessage ? slot.errorId : undefined"
-                :accept="ACCEPTED_IMAGE_EXTENSIONS"
+                :accept="acceptedExtensions"
                 :disabled="slot.isDisabled"
                 @change="onFrameChange(slot.position, $event)"
               />
@@ -93,17 +97,9 @@ import { Close } from '@element-plus/icons-vue';
 import { computed, ref, useId } from 'vue';
 import BaseMessage from '@/shared/ui/BaseMessage.vue';
 import BaseTabs from '@/shared/ui/BaseTabs.vue';
-import {
-  ACCEPTED_IMAGE_EXTENSIONS,
-  MAX_REFERENCE_IMAGES,
-  toReferenceId,
-} from '../composables/useImageSelection';
+import { toReferenceId } from '../composables/useImageSelection';
+import type { ImageSpec } from '../models';
 import type { FramePosition, ImageField, ImageMode, SelectedImage } from '../types';
-
-const TABS = [
-  { value: 'reference', label: `参照画像（${MAX_REFERENCE_IMAGES}枚まで）` },
-  { value: 'frames', label: '最初・最後のフレーム' },
-];
 
 /** 画像の指定方法 */
 const mode = defineModel<ImageMode>('mode', { required: true });
@@ -117,6 +113,10 @@ const props = defineProps<{
   lastFrame: SelectedImage | null;
   /** 欄ごとの入力エラー。なければ空文字 */
   errorMessages: Record<ImageField, string>;
+  /** 選択中のモデルの画像条件 */
+  imageSpec: ImageSpec;
+  /** フレーム指定と参照画像を同時に送れるか */
+  framesWithReferences: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -129,6 +129,12 @@ const emit = defineEmits<{
 
 const id = useId();
 const referenceErrorId = `${id}-reference-error`;
+
+const tabs = computed(() => [
+  { value: 'reference', label: `参照画像（${props.imageSpec.maxReferences}枚まで）` },
+  { value: 'frames', label: '最初・最後のフレーム' },
+]);
+const acceptedExtensions = computed(() => props.imageSpec.extensions.join(','));
 
 const frameSlots = computed(() =>
   (['first', 'last'] as const).map((position) => ({

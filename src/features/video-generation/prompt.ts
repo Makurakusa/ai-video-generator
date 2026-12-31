@@ -1,6 +1,4 @@
-/** 英字だけ、英字以外だけの場合の上限。混在時は E / 52000 + N / 22000 <= 1 */
-const MAX_ENGLISH_CHARS = 52_000;
-const MAX_OTHER_CHARS = 22_000;
+import type { ModelSpec } from './models';
 
 // 公式に定義がないため、半角の英数字・記号・空白類（ASCII）を英字として数える
 // eslint-disable-next-line no-control-regex
@@ -35,9 +33,10 @@ export function toRequestPrompt(input: string): string {
  * プロンプトの文字数と、API の上限に対する使用率を調べる。
  *
  * @param prompt 送信する文字列
+ * @param limits モデルの上限。混在時は E / maxEnglish + N / maxOther <= 1
  * @returns 文字数の内訳、使用率、警告の段階
  */
-export function measurePrompt(prompt: string): PromptLength {
+export function measurePrompt(prompt: string, limits: ModelSpec['prompt']): PromptLength {
   // 絵文字などを 2 文字と数えないように、コードポイント単位で分ける
   const characters = [...prompt];
   const total = characters.length;
@@ -45,8 +44,8 @@ export function measurePrompt(prompt: string): PromptLength {
   const other = total - english;
 
   // 小数の誤差を避けるため、両辺に 2 つの上限を掛けて整数で比べる
-  const used = english * MAX_OTHER_CHARS + other * MAX_ENGLISH_CHARS;
-  const limit = MAX_ENGLISH_CHARS * MAX_OTHER_CHARS;
+  const used = english * limits.maxOther + other * limits.maxEnglish;
+  const limit = limits.maxEnglish * limits.maxOther;
 
   let level: UsageLevel = 'normal';
   if (used > limit) level = 'over';

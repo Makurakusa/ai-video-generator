@@ -1,19 +1,11 @@
-import { onScopeDispose, ref, watch } from 'vue';
+import { computed, onScopeDispose, ref, toValue, watch, type MaybeRefOrGetter } from 'vue';
+import type { ImageSpec } from '../models';
 import type { FramePosition, ImageField, ImageMode, SelectedImage } from '../types';
 
-export const MAX_REFERENCE_IMAGES = 9;
-export const ACCEPTED_IMAGE_EXTENSIONS = '.jpg,.jpeg,.png';
-const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png'];
-const MAX_IMAGE_BYTES = 30 * 1024 * 1024;
-const REJECTED_FILE_MESSAGE = 'jpg / png、30MB以下の画像を選んでください。';
-const LIMIT_MESSAGE = `参照画像は${MAX_REFERENCE_IMAGES}枚までです。`;
+const BYTES_PER_MB = 1024 * 1024;
 
 function noErrors(): Record<ImageField, string> {
   return { reference: '', first: '', last: '' };
-}
-
-function isAccepted(file: File): boolean {
-  return ACCEPTED_IMAGE_TYPES.includes(file.type) && file.size <= MAX_IMAGE_BYTES;
 }
 
 /**
@@ -29,9 +21,10 @@ export function toReferenceId(index: number): string {
 /**
  * 動画生成に使う画像の選択状態と、API の入力制約を管理する。
  *
+ * @param imageSpec 選択中のモデルの画像条件
  * @returns 選択状態と、状態を変更する関数
  */
-export function useImageSelection() {
+export function useImageSelection(imageSpec: MaybeRefOrGetter<ImageSpec>) {
   const mode = ref<ImageMode>('reference');
   const references = ref<SelectedImage[]>([]);
   const frames = {
@@ -50,6 +43,31 @@ export function useImageSelection() {
     if (image) URL.revokeObjectURL(image.url);
   }
 
+  function isAccepted(file: File): boolean {
+    const { mimeTypes, maxBytes } = toValue(imageSpec);
+    return mimeTypes.includes(file.type) && file.size <= maxBytes;
+  }
+
+  function rejectedFileMessage(): string {
+    const { formatLabel, maxBytes } = toValue(imageSpec);
+    return `${formatLabel}、${maxBytes / BYTES_PER_MB}MB以下の画像を選んでください。`;
+  }
+
+  function limitMessage(): string {
+    return `参照画像は${toValue(imageSpec).maxReferences}枚までです。`;
+  }
+
+  // モデルの切り替えで上限を超えても画像は消さず、削除を促す
+  const isOverReferenceLimit = computed(
+    () => references.value.length > toValue(imageSpec).maxReferences,
+  );
+  const displayedErrors = computed(() => ({
+    ...errorMessages.value,
+    reference: isOverReferenceLimit.value
+      ? `${limitMessage()}超えた分を削除してください。`
+      : errorMessages.value.reference,
+  }));
+
   // 別のタブでの失敗を持ち越さない
   watch(mode, () => (errorMessages.value = noErrors()), { flush: 'sync' });
 
@@ -60,10 +78,11 @@ export function useImageSelection() {
    */
   function addReferences(files: File[]) {
     const accepted = files.filter(isAccepted);
-    const remainingSlots = MAX_REFERENCE_IMAGES - references.value.length;
+    // 上限を超えているときに負の数で slice しないようにする
+    const remainingSlots = Math.max(0, toValue(imageSpec).maxReferences - references.value.length);
     const messages = [];
-    if (accepted.length < files.length) messages.push(REJECTED_FILE_MESSAGE);
-    if (accepted.length > remainingSlots) messages.push(LIMIT_MESSAGE);
+    if (accepted.length < files.length) messages.push(rejectedFileMessage());
+    if (accepted.length > remainingSlots) messages.push(limitMessage());
     errorMessages.value.reference = messages.join(' ');
 
     const added = accepted.slice(0, remainingSlots).map(createImage);
@@ -106,7 +125,7 @@ export function useImageSelection() {
   function selectFrame(position: FramePosition, file: File) {
     if (position === 'last' && !frames.first.value) return;
 
-    errorMessages.value[position] = isAccepted(file) ? '' : REJECTED_FILE_MESSAGE;
+    errorMessages.value[position] = isAccepted(file) ? '' : rejectedFileMessage();
     if (!isAccepted(file)) return;
 
     releaseImage(frames[position].value);
@@ -136,7 +155,8 @@ export function useImageSelection() {
     references,
     firstFrame: frames.first,
     lastFrame: frames.last,
-    errorMessages,
+    errorMessages: displayedErrors,
+    isOverReferenceLimit,
     addReferences,
     removeReference,
     swapReferences,

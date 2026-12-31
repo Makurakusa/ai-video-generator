@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { effectScope } from 'vue';
+import { effectScope, ref } from 'vue';
 import { useImageSelection } from '@/features/video-generation/composables/useImageSelection';
+import { KLING_45_PREVIEW } from '@/features/video-generation/models/kling45Preview';
 import { createImageFile } from '@tests/helpers/createImageFile';
 
 const MAX_BYTES = 30 * 1024 * 1024;
 
-function setup() {
+function setup(imageSpec = ref(KLING_45_PREVIEW.image)) {
   const scope = effectScope();
-  const selection = scope.run(() => useImageSelection())!;
+  const selection = scope.run(() => useImageSelection(imageSpec))!;
   return { scope, ...selection };
 }
 
@@ -116,6 +117,39 @@ describe('useImageSelection', () => {
 
       // Assert: 並びは変わらない
       expect(references.value.map(({ name }) => name)).toEqual(['1.png', '2.png']);
+    });
+  });
+
+  describe('モデルの切り替えで上限が減った場合', () => {
+    it('画像は消さず、超過をエラーにする', () => {
+      // Arrange: 9枚までの条件で3枚追加する
+      const imageSpec = ref(KLING_45_PREVIEW.image);
+      const { references, errorMessages, isOverReferenceLimit, addReferences } = setup(imageSpec);
+      addReferences(createImageFiles(3));
+
+      // Act: 2枚までの条件に切り替える
+      imageSpec.value = { ...imageSpec.value, maxReferences: 2 };
+
+      // Assert: 3枚とも残り、削除を促す
+      expect(references.value).toHaveLength(3);
+      expect(isOverReferenceLimit.value).toBe(true);
+      expect(errorMessages.value.reference).toBe(
+        '参照画像は2枚までです。超えた分を削除してください。',
+      );
+    });
+
+    it('超過している間に追加しても増えない', () => {
+      // Arrange: 上限を2枚超えた状態にする
+      const imageSpec = ref(KLING_45_PREVIEW.image);
+      const { references, addReferences } = setup(imageSpec);
+      addReferences(createImageFiles(4));
+      imageSpec.value = { ...imageSpec.value, maxReferences: 2 };
+
+      // Act: さらに3枚追加する
+      addReferences(createImageFiles(3));
+
+      // Assert: 負の空き枚数で切り出された画像が足されない
+      expect(references.value).toHaveLength(4);
     });
   });
 
