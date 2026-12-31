@@ -1,0 +1,168 @@
+/* 第3層: コンポーネント単位。セマンティックだけを参照する */
+:root {
+  --button-background: var(--color-action-primary);
+  --button-background-pressed: var(--color-action-primary-pressed);
+  --button-text: var(--color-text-on-action);
+  --button-font: var(--type-button-md);
+  --button-padding: var(--space-sm) var(--space-lg);
+  --button-radius: var(--radius-xs);
+  --button-radius-pressed: var(--radius-md);
+  --button-shadow-hover: var(--shadow-hover);
+  --button-min-height: var(--size-control-min);
+  --button-subtle-background: var(--color-background-surface);
+  --button-subtle-text: var(--color-text-secondary);
+  --button-subtle-border-color: var(--color-border-default);
+  --button-background-hover: color-mix(
+    in srgb,
+    var(--button-text) var(--state-layer-hover),
+    var(--button-background)
+  );
+  --button-subtle-background-hover: color-mix(
+    in srgb,
+    var(--button-subtle-text) var(--state-layer-hover),
+    var(--button-subtle-background)
+  );
+  --button-subtle-background-pressed: color-mix(
+    in srgb,
+    var(--button-subtle-text) var(--state-layer-pressed),
+    var(--button-subtle-background)
+  );
+
+  /* 背景を持たない操作（タブ、削除、画像の追加欄）用 */
+  --quiet-background-hover: color-mix(
+    in srgb,
+    var(--color-text-primary) var(--state-layer-hover),
+    transparent
+  );
+  --quiet-background-pressed: color-mix(
+    in srgb,
+    var(--color-text-primary) var(--state-layer-pressed),
+    transparent
+  );
+
+  --input-background: var(--color-background-surface);
+  --input-text: var(--color-text-primary);
+  --input-font: var(--type-body-md);
+  --input-padding: var(--space-sm) var(--space-md);
+  --input-border-width: var(--border-width-default);
+  --input-border-color: var(--color-border-input);
+  --input-border-color-focus: var(--color-border-focus);
+  --input-border-color-hover: var(--color-border-input-hover);
+  --input-background-hover: color-mix(
+    in srgb,
+    var(--input-text) var(--state-layer-hover),
+    var(--input-background)
+  );
+  --input-radius: var(--radius-sm);
+  --input-min-height: var(--size-control-min);
+
+  --card-background: var(--color-background-surface);
+  --card-border-width: var(--border-width-default);
+  --card-border-color: var(--color-border-default);
+  --card-radius: var(--radius-lg);
+  --card-padding: var(--space-xxl);
+  --card-gap: var(--space-md);
+  --card-shadow: var(--shadow-raised);
+
+  --field-label-text: var(--color-text-secondary);
+  --field-label-font: var(--type-body-md);
+  --field-hint-text: var(--color-text-muted);
+  --field-hint-font: var(--type-caption);
+  --field-gap: var(--space-sm);
+  --field-error-border-color: var(--color-border-error);
+  --field-error-text: var(--color-text-error);
+
+  --usage-text-normal: var(--color-text-info);
+  --usage-text-warning: var(--color-text-warning);
+  --usage-text-over: var(--color-text-error);
+
+  --menu-background: var(--color-background-surface);
+  --menu-border-color: var(--color-border-default);
+  --menu-radius: var(--radius-md);
+  --menu-shadow: var(--shadow-floating);
+  --menu-item-background-highlighted: color-mix(
+    in srgb,
+    var(--color-text-primary) var(--state-layer-hover),
+    var(--menu-background)
+  );
+
+  --tabs-text: var(--color-text-muted);
+  --tabs-text-active: var(--color-text-primary);
+  --tabs-border-color: var(--color-border-default);
+  --tabs-indicator-color: var(--color-action-primary);
+
+  --control-accent: var(--color-action-primary);
+  --control-background: var(--color-background-surface);
+  --control-border-color: var(--color-border-input);
+  --control-size: var(--size-control-indicator);
+  --control-halo-size: var(--space-sm);
+  --control-halo-hover: color-mix(
+    in srgb,
+    var(--control-accent) var(--state-layer-hover),
+    transparent
+  );
+  --control-halo-pressed: color-mix(
+    in srgb,
+    var(--control-accent) var(--state-layer-pressed),
+    transparent
+  );
+  --control-scale-pop: var(--scale-pop);
+  --control-scale-dragged: var(--scale-dragged);
+  --slider-track-background: var(--color-border-default);
+  --slider-track-size: var(--size-track);
+
+  --thumbnail-size: var(--size-thumbnail);
+  --thumbnail-radius: var(--radius-md);
+  --thumbnail-border-color: var(--color-border-default);
+
+  --remove-button-size: var(--size-badge-button);
+  --remove-button-offset: var(--space-xs);
+  --remove-button-background: var(--color-action-danger);
+  --remove-button-icon: var(--color-text-on-action);
+  --remove-button-scale-hover: var(--scale-pop);
+
+  --drop-screen-background: var(--color-background-surface);
+  --drop-screen-opacity: var(--opacity-screen);
+
+  --dialog-background: var(--color-background-surface);
+  --dialog-radius: var(--radius-md);
+  --dialog-shadow: var(--shadow-floating);
+  --dialog-padding: var(--space-xl);
+  --dialog-min-width: var(--size-dialog-min);
+  --dialog-title-font: var(--type-heading-sm);
+  --dialog-scrim-color: var(--color-scrim);
+  --dialog-scrim-opacity: var(--opacity-scrim);
+  --dialog-transition: var(--transition-overlay);
+
+  --popover-background: var(--color-background-surface);
+  --popover-border-color: var(--color-border-default);
+  --popover-radius: var(--radius-xs);
+  --popover-shadow: var(--shadow-floating);
+  --popover-padding: var(--space-md) var(--space-lg);
+  --popover-width: var(--size-popover);
+  --popover-text: var(--color-text-secondary);
+  --popover-font: var(--type-caption);
+  --popover-title-text: var(--color-text-primary);
+  --popover-title-font: var(--type-body-md);
+  --popover-transition: var(--transition-feedback);
+
+  --help-button-size: var(--size-badge-button);
+
+  --message-background: var(--color-background-info);
+  --message-border-color: var(--color-border-info);
+  --message-icon: var(--color-icon-info);
+  --message-text: var(--color-text-secondary);
+  --message-font: var(--type-caption);
+  --message-radius: var(--radius-xs);
+  --message-padding: var(--space-sm) var(--space-md);
+
+  --result-background: var(--color-background-inverse);
+  --result-text: var(--color-text-on-action);
+  --result-radius: var(--radius-lg);
+
+  --split-pane-padding: var(--space-xl);
+  --split-handle-width: var(--space-sm);
+  --split-line-width: var(--border-width-default);
+  --split-line-color: var(--color-border-default);
+  --split-line-color-active: var(--color-border-focus);
+}

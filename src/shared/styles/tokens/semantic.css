@@ -1,0 +1,133 @@
+/* 第2層: 用途ごとの意味。プリミティブだけを参照する */
+:root {
+  --color-action-primary: var(--palette-indigo-500);
+  --color-action-primary-pressed: var(--palette-indigo-700);
+  --color-action-danger: var(--palette-red-400);
+  --color-background-info: var(--palette-zinc-50);
+  --color-border-info: var(--palette-zinc-100);
+  --color-icon-info: var(--palette-zinc-400);
+  --color-text-primary: var(--palette-navy-900);
+  --color-text-secondary: var(--palette-navy-700);
+  --color-text-muted: var(--palette-slate-500);
+  --color-text-on-action: var(--palette-white);
+  --color-background-page: var(--palette-gray-50);
+  --color-background-surface: var(--palette-white);
+  --color-background-warm: var(--palette-cream-100);
+  --color-background-inverse: var(--palette-indigo-900);
+  --color-border-default: var(--palette-gray-100);
+  --color-border-input: var(--palette-blue-200);
+  --color-border-focus: var(--palette-indigo-500);
+  --color-border-input-hover: var(--palette-slate-500);
+
+  /* Material 3 の状態レイヤー。内容の色をこの割合で重ねる */
+  --state-layer-hover: var(--opacity-8);
+  --state-layer-pressed: var(--opacity-10);
+  --state-layer-dragged: var(--opacity-16);
+  --transition-feedback: var(--duration-150) var(--easing-expressive-effects);
+  /* 形と大きさの変化は、ばねのように少し行き過ぎる */
+  --transition-shape: var(--duration-350) var(--easing-expressive-spatial);
+  --shadow-hover:
+    0 1px 2px var(--palette-shadow-black-a30), 0 1px 3px 1px var(--palette-shadow-black-a15);
+  --scale-pop: var(--ratio-125);
+  --scale-dragged: var(--ratio-150);
+
+  --size-control-indicator: var(--dimension-16);
+  --size-track: var(--dimension-4);
+  --color-border-error: var(--palette-red-400);
+  --color-text-error: var(--palette-red-400);
+  --color-text-info: var(--palette-zinc-400);
+  --color-text-warning: var(--palette-amber-500);
+  /* 白地では見えにくいため塗りに使い、文字は --color-text-primary を重ねる */
+  --color-background-success: var(--palette-green-500);
+
+  /* Inter の1階建ての a は cv11（ss01 は数字の字形） */
+  --font-features: 'cv11';
+  --font-features-numeric: 'cv11', 'tnum';
+
+  --type-display-xxl: var(--font-weight-light) var(--font-size-56) / var(--line-height-103)
+    var(--font-family-sans);
+  --type-display-xl: var(--font-weight-light) var(--font-size-48) / var(--line-height-115)
+    var(--font-family-sans);
+  --type-display-lg: var(--font-weight-light) var(--font-size-32) / var(--line-height-110)
+    var(--font-family-sans);
+  --type-display-md: var(--font-weight-light) var(--font-size-26) / var(--line-height-112)
+    var(--font-family-sans);
+  --type-heading-lg: var(--font-weight-light) var(--font-size-22) / var(--line-height-110)
+    var(--font-family-sans);
+  --type-heading-md: var(--font-weight-light) var(--font-size-20) / var(--line-height-140)
+    var(--font-family-sans);
+  --type-heading-sm: var(--font-weight-light) var(--font-size-18) / var(--line-height-140)
+    var(--font-family-sans);
+  --type-body-lg: var(--font-weight-light) var(--font-size-16) / var(--line-height-140)
+    var(--font-family-sans);
+  --type-body-md: var(--font-weight-light) var(--font-size-15) / var(--line-height-140)
+    var(--font-family-sans);
+  --type-body-tabular: var(--font-weight-light) var(--font-size-14) / var(--line-height-140)
+    var(--font-family-sans);
+  --type-button-md: var(--font-weight-regular) var(--font-size-16) / var(--line-height-100)
+    var(--font-family-sans);
+  --type-button-sm: var(--font-weight-regular) var(--font-size-14) / var(--line-height-100)
+    var(--font-family-sans);
+  --type-caption: var(--font-weight-regular) var(--font-size-13) / var(--line-height-140)
+    var(--font-family-sans);
+  --type-micro: var(--font-weight-light) var(--font-size-11) / var(--line-height-140)
+    var(--font-family-sans);
+  --type-micro-cap: var(--font-weight-regular) var(--font-size-10) / var(--line-height-115)
+    var(--font-family-sans);
+
+  --tracking-display-xxl: var(--letter-spacing-n140);
+  --tracking-display-xl: var(--letter-spacing-n96);
+  --tracking-display-lg: var(--letter-spacing-n64);
+  --tracking-display-md: var(--letter-spacing-n26);
+  --tracking-heading-lg: var(--letter-spacing-n22);
+  --tracking-heading-md: var(--letter-spacing-n20);
+  --tracking-body-tabular: var(--letter-spacing-n42);
+  --tracking-caption: var(--letter-spacing-n39);
+  --tracking-micro-cap: var(--letter-spacing-p10);
+
+  --space-xxs: var(--dimension-2);
+  --space-xs: var(--dimension-4);
+  --space-sm: var(--dimension-8);
+  --space-md: var(--dimension-12);
+  --space-lg: var(--dimension-16);
+  --space-xl: var(--dimension-24);
+  --space-xxl: var(--dimension-32);
+  --space-huge: var(--dimension-64);
+
+  --radius-xs: var(--dimension-4);
+  --radius-sm: var(--dimension-6);
+  --radius-md: var(--dimension-8);
+  --radius-lg: var(--dimension-12);
+  --radius-xl: var(--dimension-16);
+  --radius-pill: var(--dimension-full);
+
+  --border-width-default: var(--dimension-1);
+
+  --shadow-raised: var(--palette-shadow-blue-a8) 0 1px 3px;
+  --shadow-floating:
+    var(--palette-shadow-blue-a8) 0 8px 24px, var(--palette-shadow-blue-a4) 0 2px 6px;
+
+  --size-control-min: var(--dimension-40);
+  --size-thumbnail: var(--dimension-96);
+  --size-badge-button: var(--dimension-24);
+  --size-dialog-min: var(--dimension-320);
+  --size-popover: var(--dimension-320);
+  --color-scrim: var(--palette-navy-900);
+  --opacity-scrim: var(--opacity-50);
+  --opacity-screen: var(--opacity-60);
+  --transition-overlay: var(--duration-350) var(--easing-expressive-effects);
+  --focus-ring: var(--dimension-2) solid var(--color-border-focus);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition-shape: 0s linear;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --type-display-xxl: var(--font-weight-light) var(--font-size-36) / var(--line-height-103)
+      var(--font-family-sans);
+  }
+}

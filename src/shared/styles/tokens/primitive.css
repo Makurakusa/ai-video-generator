@@ -1,0 +1,100 @@
+/* 第1層: DESIGN.md の生の値。参照するのは semantic.css だけ */
+:root {
+  --palette-white: #ffffff;
+  --palette-gray-50: #f6f9fc;
+  --palette-gray-100: #e3e8ee;
+  --palette-blue-200: #a8c3de;
+  --palette-slate-500: #64748d;
+  --palette-slate-600: #61718a;
+  --palette-navy-700: #273951;
+  --palette-navy-900: #0d253d;
+  --palette-indigo-200: #b9b9f9;
+  --palette-indigo-400: #665efd;
+  --palette-indigo-500: #533afd;
+  --palette-indigo-600: #4434d4;
+  --palette-indigo-700: #2e2b8c;
+  --palette-indigo-900: #1c1e54;
+  --palette-ruby-500: #ea2261;
+  /* success / danger は Element Plus の値 */
+  --palette-green-500: #67c23a;
+  --palette-red-400: #f56c6c;
+  /* info は Element Plus の値 */
+  --palette-zinc-50: #f4f4f5;
+  --palette-zinc-100: #e9e9eb;
+  --palette-zinc-400: #909399;
+  --palette-amber-500: #e6a23c;
+  --palette-magenta-400: #f96bee;
+  --palette-lemon-700: #9b6829;
+  --palette-cream-100: #f5e9d4;
+  --palette-shadow-blue-a4: rgba(0, 55, 112, 0.04);
+  --palette-shadow-blue-a8: rgba(0, 55, 112, 0.08);
+
+  --dimension-1: 1px;
+  --dimension-2: 2px;
+  --dimension-4: 4px;
+  --dimension-6: 6px;
+  --dimension-8: 8px;
+  --dimension-12: 12px;
+  --dimension-16: 16px;
+  --dimension-24: 24px;
+  --dimension-32: 32px;
+  --dimension-40: 40px;
+  --dimension-64: 64px;
+  --dimension-96: 96px;
+  --dimension-320: 320px;
+  --dimension-full: 9999px;
+
+  --opacity-8: 8%;
+  --opacity-10: 10%;
+  --opacity-16: 16%;
+  --opacity-50: 50%;
+  --opacity-60: 60%;
+
+  --duration-150: 150ms;
+  --duration-350: 350ms;
+  --easing-expressive-effects: cubic-bezier(0.31, 0.94, 0.34, 1);
+  --easing-expressive-spatial: cubic-bezier(0.42, 1.67, 0.21, 0.9);
+
+  --ratio-125: 1.25;
+  --ratio-150: 1.5;
+
+  --palette-shadow-black-a15: rgba(0, 0, 0, 0.15);
+  --palette-shadow-black-a30: rgba(0, 0, 0, 0.3);
+
+  /* 有償の Sohne の代わりに Inter を使う */
+  --font-family-sans: 'InterVariable', 'Noto Sans JP', 'Yu Gothic UI', 'Hiragino Sans', sans-serif;
+  --font-weight-light: 300;
+  --font-weight-regular: 400;
+
+  --font-size-10: 10px;
+  --font-size-11: 11px;
+  --font-size-13: 13px;
+  --font-size-14: 14px;
+  --font-size-15: 15px;
+  --font-size-16: 16px;
+  --font-size-18: 18px;
+  --font-size-20: 20px;
+  --font-size-22: 22px;
+  --font-size-26: 26px;
+  --font-size-32: 32px;
+  --font-size-36: 36px;
+  --font-size-48: 48px;
+  --font-size-56: 56px;
+
+  --line-height-100: 1;
+  --line-height-103: 1.03;
+  --line-height-110: 1.1;
+  --line-height-112: 1.12;
+  --line-height-115: 1.15;
+  --line-height-140: 1.4;
+
+  --letter-spacing-n140: -1.4px;
+  --letter-spacing-n96: -0.96px;
+  --letter-spacing-n64: -0.64px;
+  --letter-spacing-n42: -0.42px;
+  --letter-spacing-n39: -0.39px;
+  --letter-spacing-n26: -0.26px;
+  --letter-spacing-n22: -0.22px;
+  --letter-spacing-n20: -0.2px;
+  --letter-spacing-p10: 0.1px;
+}
